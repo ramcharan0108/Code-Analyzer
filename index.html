@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeX Analyzer — Code Complexity Analyzer</title>
+  <meta name="description" content="Analyze algorithm source code instantly and estimate its Big O time complexity using intelligent static pattern detection." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Ambient Background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-purple"></div>
+    <div class="bg-orb bg-orb-cyan"></div>
+    <div class="bg-orb bg-orb-blue"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#home" class="brand" aria-label="CodeX Analyzer Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="9" fill="url(#logoGrad)" />
+            <path d="M12.5 11L7.5 16L12.5 21" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M19.5 11L24.5 16L19.5 21" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M17.5 8.5L14.5 23.5" stroke="#CFFAFE" stroke-width="2" stroke-linecap="round" />
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8B5CF6" />
+                <stop offset="0.55" stop-color="#3B82F6" />
+                <stop offset="1" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Code<span class="brand-accent">X</span> Analyzer</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#analyzer" class="nav-link">Analyzer</a>
+        <a href="#documentation" class="nav-link">Documentation</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="github-btn" aria-label="View on GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button id="menuToggle" class="icon-btn menu-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="navLinks">
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero section">
+      <div class="container hero-container">
+        <div class="hero-content reveal">
+          <div class="hero-badge">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>Static Algorithm Analysis • 100% Client-Side</span>
+          </div>
+
+          <h1 class="hero-title">
+            Understand Your Code.<br />
+            <span class="gradient-text">Master Its Complexity.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            Analyze your algorithms instantly and discover their Big O time complexity with intelligent code pattern detection.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#analyzer" class="btn btn-primary btn-lg" id="startAnalyzingBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>Start Analyzing</span>
+            </a>
+            <button type="button" class="btn btn-secondary btn-lg" id="exploreExamplesBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+              <span>Explore Examples</span>
+            </button>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span class="hero-stat-value">5</span>
+              <span class="hero-stat-label">Languages Supported</span>
+            </div>
+            <div class="hero-stat-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-value">7+</span>
+              <span class="hero-stat-label">Big O Classes</span>
+            </div>
+            <div class="hero-stat-divider" aria-hidden="true"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-value">0 ms</span>
+              <span class="hero-stat-label">API Latency</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Preview Visual -->
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="floating-chip chip-1">O(log n)</div>
+          <div class="floating-chip chip-2">O(n log n)</div>
+          <div class="floating-chip chip-3">O(2ⁿ)</div>
+
+          <div class="preview-card glass-card">
+            <div class="preview-header">
+              <div class="window-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <span class="preview-filename">binary_search.js</span>
+              <span class="preview-pill">High Confidence</span>
+            </div>
+            <pre class="preview-code"><code><span class="hl-kw">function</span> <span class="hl-fn">binarySearch</span>(arr, target) {
+  <span class="hl-kw">let</span> left = <span class="hl-num">0</span>, right = arr.length - <span class="hl-num">1</span>;
+  <span class="hl-kw">while</span> (left &lt;= right) {
+    <span class="hl-kw">const</span> mid = Math.<span class="hl-fn">floor</span>((left + right) / <span class="hl-num">2</span>);
+    <span class="hl-kw">if</span> (arr[mid] === target) <span class="hl-kw">return</span> mid;
+    <span class="hl-kw">if</span> (arr[mid] &lt; target) left = mid + <span class="hl-num">1</span>;
+    <span class="hl-kw">else</span> right = mid - <span class="hl-num">1</span>;
+  }
+  <span class="hl-kw">return</span> -<span class="hl-num">1</span>;
+}</code></pre>
+            <div class="preview-footer">
+              <div>
+                <span class="preview-metric-label">Detected Complexity</span>
+                <span class="preview-metric-value">O(log n)</span>
+              </div>
+              <div class="mini-bars">
+                <span style="height: 22%"></span>
+                <span style="height: 38%"></span>
+                <span style="height: 49%"></span>
+                <span style="height: 57%"></span>
+                <span style="height: 62%"></span>
+                <span style="height: 66%"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analyzer Section -->
+    <section id="analyzer" class="section analyzer-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Interactive Engine</span>
+          <h2 class="section-title">Code Complexity Analyzer</h2>
+          <p class="section-subtitle">
+            Paste your algorithm, pick a language, or try one of our curated examples to run instant static pattern analysis.
+          </p>
+        </div>
+
+        <!-- Quick Example Pills -->
+        <div class="examples-strip" id="examplesStrip" aria-label="Quick example programs">
+          <span class="examples-strip-label">Quick Examples:</span>
+          <div class="example-pills">
+            <button type="button" class="example-pill" data-example="constant">Constant Time <span class="pill-o">O(1)</span></button>
+            <button type="button" class="example-pill" data-example="linear">Linear Search <span class="pill-o">O(n)</span></button>
+            <button type="button" class="example-pill" data-example="binary">Binary Search <span class="pill-o">O(log n)</span></button>
+            <button type="button" class="example-pill" data-example="bubble">Bubble Sort <span class="pill-o">O(n²)</span></button>
+            <button type="button" class="example-pill" data-example="nested">Nested Loop <span class="pill-o">O(n²)</span></button>
+            <button type="button" class="example-pill" data-example="fibonacci">Fibonacci Recursion <span class="pill-o">O(2ⁿ)</span></button>
+          </div>
+        </div>
+
+        <!-- Code Editor Card -->
+        <div class="editor-shell glass-card">
+          <div class="editor-toolbar">
+            <div class="toolbar-left">
+              <div class="window-dots" aria-hidden="true">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+
+              <div class="control-group">
+                <label for="languageSelect" class="sr-only">Programming Language</label>
+                <select id="languageSelect" class="toolbar-select" aria-label="Programming Language">
+                  <option value="javascript">JavaScript</option>
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                  <option value="c">C</option>
+                  <option value="cpp">C++</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label for="sampleSelect" class="sr-only">Sample Code</label>
+                <select id="sampleSelect" class="toolbar-select sample-select" aria-label="Select Sample Code">
+                  <option value="">Load Sample Program...</option>
+                  <option value="constant">1. Constant Time Example — O(1)</option>
+                  <option value="linear">2. Linear Search — O(n)</option>
+                  <option value="binary">3. Binary Search — O(log n)</option>
+                  <option value="bubble">4. Bubble Sort — O(n²)</option>
+                  <option value="nested">5. Nested Loop Example — O(n²)</option>
+                  <option value="fibonacci">6. Fibonacci Recursion — O(2ⁿ)</option>
+                  <option value="cubic">Bonus: Triple Nested Loop — O(n³)</option>
+                  <option value="nlogn">Bonus: Merge Sort — O(n log n)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toolbar-right">
+              <span class="shortcut-hint" title="Keyboard shortcut">Ctrl + Enter</span>
+              <button type="button" id="clearCodeBtn" class="btn btn-ghost btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+                <span>Clear Code</span>
+              </button>
+              <button type="button" id="analyzeBtn" class="btn btn-primary btn-sm">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span class="btn-label">Analyze Code</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-body">
+            <div class="line-numbers" id="lineNumbers" aria-hidden="true">1</div>
+            <div class="code-area-wrapper">
+              <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="codeHighlightContent"></code></pre>
+              <textarea
+                id="codeInput"
+                class="code-textarea"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+                placeholder="// Paste your JavaScript, Python, Java, C, or C++ algorithm here..."
+                aria-label="Source code editor"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="editor-statusbar">
+            <div class="status-left">
+              <span id="statusLang" class="status-item">JavaScript</span>
+              <span class="status-sep">•</span>
+              <span id="statusLines" class="status-item">0 lines</span>
+              <span class="status-sep">•</span>
+              <span id="statusChars" class="status-item">0 chars</span>
+            </div>
+            <div class="status-right">
+              <span class="status-item">Static AST-inspired heuristic engine</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Static Analysis Disclaimer -->
+        <div class="disclaimer-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <p>
+            <strong>Note:</strong> CodeX Analyzer is a client-side <strong>static estimation tool</strong>, not a complete compiler or formal complexity proof. It detects common loop, conditional, and recursion patterns heuristically and may report uncertainty for dynamic runtime bounds or external function calls.
+          </p>
+        </div>
+
+        <!-- Analysis Loading Overlay -->
+        <div id="analysisLoader" class="analysis-loader glass-card hidden" aria-live="polite">
+          <div class="loader-ring"></div>
+          <div class="loader-text">
+            <h3>Analyzing source code patterns...</h3>
+            <p id="loaderStep">Tokenizing code structure and scanning loops</p>
+          </div>
+        </div>
+
+        <!-- Analysis Results Dashboard -->
+        <div id="resultsSection" class="results-section hidden" aria-live="polite">
+          <div class="results-topbar">
+            <div>
+              <span class="section-eyebrow">Analysis Complete</span>
+              <h3 class="results-heading">Complexity Report</h3>
+            </div>
+            <div class="results-actions">
+              <button type="button" id="copyResultsBtn" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>Copy Results</span>
+              </button>
+              <button type="button" id="downloadReportBtn" class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download TXT</span>
+              </button>
+              <button type="button" id="resetAnalysisBtn" class="btn btn-ghost btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Reset Analysis</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confidence Warning Banner -->
+          <div id="warningBanner" class="warning-banner hidden" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <div id="warningContent"></div>
+          </div>
+
+          <!-- Primary Result Grid -->
+          <div class="results-grid">
+            <!-- Big O Card -->
+            <div class="result-card hero-result-card glass-card">
+              <div class="card-label">Estimated Time Complexity</div>
+              <div class="big-o-display" id="bigODisplay">O(n)</div>
+              <div class="category-row">
+                <span class="category-badge" id="categoryBadge">Linear Time</span>
+                <span class="space-badge" id="spaceBadge">Space: O(1)</span>
+              </div>
+              <div class="confidence-block">
+                <div class="confidence-header">
+                  <span>Confidence Level</span>
+                  <strong id="confidenceLabel">High (90%)</strong>
+                </div>
+                <div class="confidence-track">
+                  <div class="confidence-fill" id="confidenceFill" style="width: 90%"></div>
+                </div>
+              </div>
+              <p class="result-summary" id="resultSummary"></p>
+            </div>
+
+            <!-- Breakdown Metrics Card -->
+            <div class="result-card breakdown-card glass-card">
+              <div class="card-label">Analysis Breakdown</div>
+              <div class="metrics-grid">
+                <div class="metric-tile">
+                  <span class="metric-num" id="metricLoops">0</span>
+                  <span class="metric-name">Loops Detected</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-num" id="metricNested">0</span>
+                  <span class="metric-name">Nested Loops</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-num" id="metricRecursion">0</span>
+                  <span class="metric-name">Recursive Functions</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="metric-num" id="metricConditionals">0</span>
+                  <span class="metric-name">Conditionals</span>
+                </div>
+              </div>
+
+              <div class="meta-details">
+                <div class="meta-row">
+                  <span>Sequential Loops</span>
+                  <strong id="metaSequential">0</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Max Nesting Depth</span>
+                  <strong id="metaMaxDepth">0</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Logarithmic Patterns</span>
+                  <strong id="metaLog">0</strong>
+                </div>
+                <div class="meta-row">
+                  <span>Built-in Sort Calls</span>
+                  <strong id="metaSorts">0</strong>
+                </div>
+              </div>
+
+              <div class="pattern-tags" id="patternTags"></div>
+            </div>
+          </div>
+
+          <!-- Visual Complexity Graph & Explanation -->
+          <div class="results-grid results-grid-wide">
+            <!-- Graph Card -->
+            <div class="result-card graph-card glass-card">
+              <div class="graph-header">
+                <div>
+                  <div class="card-label">Visual Complexity Graph</div>
+                  <p class="graph-subtitle">Growth rate comparison across Big O classes (hover to inspect operations)</p>
+                </div>
+                <div class="graph-controls">
+                  <label class="range-label" for="inputSizeSlider">
+                    n = <strong id="inputSizeValue">20</strong>
+                  </label>
+                  <input type="range" id="inputSizeSlider" min="6" max="50" value="20" class="range-slider" />
+                </div>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="complexityChart" width="680" height="340" aria-label="Big O complexity growth comparison chart"></canvas>
+                <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+              </div>
+              <div class="chart-legend" id="chartLegend"></div>
+            </div>
+
+            <!-- Explanation Card -->
+            <div class="result-card explanation-card glass-card">
+              <div class="card-label">Code Explanation</div>
+              <p class="explanation-text" id="explanationText"></p>
+
+              <div class="findings-block">
+                <h4 class="findings-title">Detected Patterns &amp; Evidence</h4>
+                <ul class="findings-list" id="findingsList"></ul>
+              </div>
+
+              <div class="optimization-box" id="optimizationBox">
+                <div class="opt-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18h6"></path>
+                    <path d="M10 22h4"></path>
+                    <path d="M12 2a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z"></path>
+                  </svg>
+                  <span>Performance Insight</span>
+                </div>
+                <p id="optimizationText"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis History -->
+        <div class="history-panel glass-card">
+          <div class="history-header">
+            <div>
+              <h3 class="history-title">Analysis History</h3>
+              <p class="history-subtitle">Saved locally in your browser via <code>localStorage</code>. Click any entry to restore it.</p>
+            </div>
+            <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-sm">Clear History</button>
+          </div>
+          <div id="historyList" class="history-list">
+            <div class="history-empty">No analyses saved yet. Run your first analysis above to build history.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentation Section -->
+    <section id="documentation" class="section docs-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Reference Guide</span>
+          <h2 class="section-title">Big O Complexity Guide</h2>
+          <p class="section-subtitle">
+            Understand the common algorithmic growth rates our static analysis engine detects and how they scale as input size <code>n</code> grows.
+          </p>
+        </div>
+
+        <div class="glass-card table-card">
+          <div class="table-responsive">
+            <table class="docs-table">
+              <thead>
+                <tr>
+                  <th>Complexity</th>
+                  <th>Category</th>
+                  <th>Common Pattern</th>
+                  <th>Example Algorithm</th>
+                  <th>Efficiency</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code class="badge-o badge-green">O(1)</code></td>
+                  <td>Constant</td>
+                  <td>Direct indexing, arithmetic, no growing loops</td>
+                  <td>Array element access, hash lookup</td>
+                  <td><span class="rating excellent">Excellent</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-cyan">O(log n)</code></td>
+                  <td>Logarithmic</td>
+                  <td>Loop or recursion dividing input space by 2</td>
+                  <td>Binary search</td>
+                  <td><span class="rating great">Great</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-blue">O(n)</code></td>
+                  <td>Linear</td>
+                  <td>Single loop or sequential loops over input</td>
+                  <td>Linear search, array sum</td>
+                  <td><span class="rating good">Good</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-purple">O(n log n)</code></td>
+                  <td>Linearithmic</td>
+                  <td>Linear loop with logarithmic inner loop or divide &amp; conquer</td>
+                  <td>Merge sort, heap sort, built-in sort</td>
+                  <td><span class="rating fair">Fair</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-amber">O(n²)</code></td>
+                  <td>Quadratic</td>
+                  <td>Two nested loops iterating over input</td>
+                  <td>Bubble sort, pair comparison</td>
+                  <td><span class="rating poor">Slow</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-orange">O(n³)</code></td>
+                  <td>Cubic</td>
+                  <td>Three nested loops iterating over input</td>
+                  <td>Naive matrix multiplication</td>
+                  <td><span class="rating bad">Very Slow</span></td>
+                </tr>
+                <tr>
+                  <td><code class="badge-o badge-red">O(2ⁿ)</code></td>
+                  <td>Exponential</td>
+                  <td>Branching recursion without memoization</td>
+                  <td>Naive Fibonacci, subsets generation</td>
+                  <td><span class="rating critical">Critical</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pipeline-grid">
+          <div class="pipeline-card glass-card">
+            <span class="pipeline-step">01</span>
+            <h3>Lexical Sanitization</h3>
+            <p>Strips single-line comments, block comments, docstrings, and string literals while keeping original line numbers intact to avoid false matches.</p>
+          </div>
+          <div class="pipeline-card glass-card">
+            <span class="pipeline-step">02</span>
+            <h3>Scope &amp; Loop Tree</h3>
+            <p>Tracks brace scopes (JS, Java, C, C++) and indentation blocks (Python) to distinguish sequential loops from genuinely nested loops.</p>
+          </div>
+          <div class="pipeline-card glass-card">
+            <span class="pipeline-step">03</span>
+            <h3>Step &amp; Recursion Analysis</h3>
+            <p>Inspects loop increments, halving updates, binary search bounds, built-in sorts, conditional branches, and recursive self-call patterns.</p>
+          </div>
+          <div class="pipeline-card glass-card">
+            <span class="pipeline-step">04</span>
+            <h3>Confidence Scoring</h3>
+            <p>Estimates dominance across terms and explicitly flags uncertain constructs such as dynamic <code>while</code> conditions, memoization hints, or external calls.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section about-section">
+      <div class="container">
+        <div class="about-grid glass-card">
+          <div class="about-content">
+            <span class="section-eyebrow">About CodeX Analyzer</span>
+            <h2 class="section-title">Built for Developers &amp; Learners</h2>
+            <p>
+              <strong>CodeX Analyzer</strong> is a privacy-first static analysis web application designed to help engineers, students, and interview candidates build intuition around algorithmic time complexity.
+            </p>
+            <p>
+              Every bit of parsing, pattern detection, syntax highlighting, graphing, and report generation happens directly inside your browser using pure HTML5, CSS3, and Vanilla JavaScript—no servers, no trackers, and no paid APIs.
+            </p>
+            <div class="tech-badges">
+              <span class="tech-badge">HTML5</span>
+              <span class="tech-badge">CSS3 Glassmorphism</span>
+              <span class="tech-badge">Vanilla JavaScript</span>
+              <span class="tech-badge">HTML5 Canvas</span>
+              <span class="tech-badge">localStorage</span>
+              <span class="tech-badge">Zero Dependencies</span>
+            </div>
+          </div>
+          <div class="about-highlights">
+            <div class="highlight-item">
+              <span class="highlight-icon" aria-hidden="true">⚡</span>
+              <div>
+                <h4>Real Pattern Analysis</h4>
+                <p>Analyzes actual code structure, loop updates, and recursion trees rather than hardcoded lookup results.</p>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon" aria-hidden="true">🔒</span>
+              <div>
+                <h4>100% Private &amp; Offline-Ready</h4>
+                <p>Your source code never leaves your browser tab. History is stored exclusively on your device.</p>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <span class="highlight-icon" aria-hidden="true">📊</span>
+              <div>
+                <h4>Interactive Visualizations</h4>
+                <p>Compare growth curves dynamically with an adjustable input size slider and detailed line-level evidence.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-brand">
+        <span class="brand-text">Code<span class="brand-accent">X</span> Analyzer</span>
+        <p>Static Big O time complexity estimator built with HTML5, CSS3, and Vanilla JavaScript.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#analyzer">Analyzer</a>
+        <a href="#documentation">Documentation</a>
+        <a href="#about">About</a>
+      </div>
+      <div class="footer-note">
+        <span>© <span id="yearNow">2026</span> CodeX Analyzer. Static estimation tool — not a formal proof engine.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
